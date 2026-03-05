@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MGM Help Desk · polytechnic assistant</title>
+<style>
+/* --- refined CSS for clean, modern chatbot --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(145deg, #e9eef2 0%, #dbe1e8 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 12px;
+}
+.chatbot-container {
+  width: 100%;
+  max-width: 550px;
+  height: 95vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 32px;
+  box-shadow: 0 25px 50px -10px rgba(0,40,20,0.25);
+  overflow: hidden;
+  backdrop-filter: blur(2px);
+  border: 1px solid rgba(255,255,255,0.5);
+}
+.chat-header {
+  background: #1B5E20;  /* deep mgm green */
+  color: white;
+  padding: 22px 20px 18px 20px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+  text-shadow: 0 2px 3px rgba(0,0,0,0.1);
+  border-bottom: 4px solid #8bc34a;
+}
+.chat-header small {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.9;
+  font-weight: 400;
+  margin-top: 6px;
+}
+.chat-body {
+  flex: 1;
+  padding: 20px 18px 10px 18px;
+  overflow-y: auto;
+  background: #f8fafd;
+  display: flex;
+  flex-direction: column;
+  scroll-behavior: smooth;
+  background-image: radial-gradient(circle at 10% 30%, rgba(76,175,80,0.02) 0%, transparent 30%);
+}
+/* message bubbles */
+.message {
+  max-width: 88%;
+  margin: 6px 0;
+  padding: 14px 18px;
+  border-radius: 24px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  animation: appear 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  word-wrap: break-word;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+}
+@keyframes appear {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.user {
+  background: #d9f0d1;  /* lighter mgm tint */
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  border-top-left-radius: 24px;
+  color: #1a3b1a;
+  font-weight: 450;
+}
+.bot {
+  background: #ffffff;
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  border-top-right-radius: 24px;
+  border: 1px solid #dee5e0;
+  color: #1d2f1d;
+  box-shadow: 0 4px 10px rgba(0,30,10,0.05);
+}
+/* quick button row inside chat (inline) */
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 8px 0;
+}
+.quick-buttons button {
+  background: white;
+  color: #1B5E20;
+  border: 1.5px solid #4CAF50;
+  padding: 8px 20px;
+  border-radius: 40px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+  box-shadow: 0 2px 6px rgba(0,40,0,0.08);
+  backdrop-filter: blur(4px);
+}
+.quick-buttons button:hover {
+  background: #4CAF50;
+  color: white;
+  border-color: #1B5E20;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -5px #4CAF70;
+}
+/* department cards (mgm-btn) */
+.mgm-btn {
+  width: 100%;
+  display: block;
+  margin: 10px 0 6px 0;
+  padding: 14px 18px;
+  background: #ffffff;
+  color: #1B4C1B;
+  border: 2px solid #4CAF50;
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 8px rgba(0,35,0,0.05);
+}
+.mgm-btn:hover {
+  background: #4CAF50;
+  color: white;
+  border-color: #0f4c1a;
+  transform: scale(1.01) translateY(-2px);
+  box-shadow: 0 14px 18px -8px rgba(50,130,60,0.5);
+}
+/* footer */
+.chat-footer {
+  display: flex;
+  border-top: 1px solid #ccd9cf;
+  background: white;
+  padding: 14px 18px;
+  align-items: center;
+  gap: 10px;
+  background: #fefefe;
+}
+.chat-footer input {
+  flex: 1;
+  padding: 14px 18px;
+  border: 1px solid #bcd0c0;
+  border-radius: 50px;
+  outline: none;
+  font-size: 0.95rem;
+  background: #f4f9f4;
+  transition: 0.2s;
+}
+.chat-footer input:focus {
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 4px rgba(46,125,50,0.2);
+  background: white;
+}
+.chat-footer button {
+  background: #1B5E20;
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: 0.15s;
+  box-shadow: 0 8px 14px -8px #1b5e20;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.chat-footer button:hover {
+  background: #0f4213;
+  transform: scale(1.02);
+}
+/* typing indicator */
+.typing {
+  font-style: normal;
+  font-size: 0.9rem;
+  color: #3f5e46;
+  margin: 8px 0 8px 18px;
+  display: none;
+  align-self: flex-start;
+  background: #e6f0e6;
+  padding: 8px 22px;
+  border-radius: 40px;
+  border-bottom-left-radius: 6px;
+  max-width: fit-content;
+  font-weight: 450;
+  border: 1px solid #bef5c6;
+  box-shadow: 0 2px 5px rgba(0,30,0,0.1);
+}
+</style>
+</head>
+<body>
+<div class="chatbot-container">
+  <div class="chat-header">
+    🌿 MGM HELP DESK
+    <small>Silver Jubilee Polytechnic · Pilathara</small>
+  </div>
+ 
+  <div class="chat-body" id="chatBody">
+    <!-- initial bot message + quick chips -->
+    <div class="message bot">
+      👋🏼 Hello! I'm your MGM assistant. Ask about <b>departments, admissions, fees, contact</b> or pick a topic.
+    </div>
+    <!-- embedded quick buttons -->
+    <div class="quick-buttons">
+      <button onclick="quickAsk('Department')">📚 Departments</button>
+      <button onclick="quickAsk('Contact')">📞 Contact</button>
+      <button onclick="quickAsk('About')">🏛️ About MGM</button>
+    </div>
+    <!-- typing indicator placed after messages, hidden initially -->
+    <div id="typingIndicator" class="typing">✎ mgm bot is typing ...</div>
+  </div>
+  
+  <div class="chat-footer">
+    <input type="text" id="userInput" placeholder="e.g., AI department, fee, placement..." autocomplete="off">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+<script>
+(function() {
+  const chatBody = document.getElementById("chatBody");
+  const userInput = document.getElementById("userInput");
+  const typingIndicator = document.getElementById("typingIndicator");
+  
+  // remember last department context
+  let currentDepartment = "";   // store code like 'ai','ct','eee'
+  
+  function scrollToBottom() {
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+  // reusable navigation buttons (simple chips)
+  function getNavButtons() {
+    return `
+      <div class="quick-buttons" style="margin-top:12px;">
+        <button onclick="quickAsk('Contact')">📞 Contact</button>
+        <button onclick="quickAsk('About')">🏛️ About</button>
+        <button onclick="quickAsk('Department')">📚 Departments</button>
+        <button onclick="quickAsk('Admission')">📝 Admission</button>
+      </div>`;
+  }
+  // send message (from input or quick button)
+  window.sendMessage = function(forcedText = null) {
+    let rawMsg = (forcedText !== null) ? forcedText : userInput.value.trim();
+    if (rawMsg === "") return;
+    addMessage(rawMsg, "user");
+    userInput.value = "";
+    // show typing
+    typingIndicator.style.display = "block";
+    scrollToBottom();
+    setTimeout(() => {
+      typingIndicator.style.display = "none";
+      let botResponse = generateReply(rawMsg);
+      addMessage(botResponse, "bot");
+    }, 550); // natural delay
+  };
+  window.quickAsk = function(topic) {
+    sendMessage(topic);
+  };
+  function addMessage(text, type) {
+    const wrapper = document.createElement("div");
+    wrapper.classList.add("message", type);
+    // allow line breaks and HTML formatting (buttons etc)
+    wrapper.innerHTML = text.replace(/\n/g, "<br>");
+    chatBody.insertBefore(wrapper, typingIndicator);
+    scrollToBottom();
+  }
+  function generateReply(msg) {
+    let lower = msg.toLowerCase().trim();
+    let response = "";
+    let suppressNav = false;    // when true, do NOT append navigation chips (clean department list)
+    
+    // ----- context capture (update currentDepartment) -----
+    if (lower.includes("ai") || lower.includes("artificial intelligence")) {
+      if (lower === "ai" || lower.includes("artificial")) currentDepartment = "ai";
+    }
+    else if (lower.includes("ct") || lower.includes("computer engineering") || (lower.includes("computer") && !lower.includes("forensics"))) {
+      currentDepartment = "ct";
+    }
+    else if (lower.includes("eee") || lower.includes("electrical")) {
+      currentDepartment = "eee";
+    }
+    else if (lower.includes("cf") || lower.includes("cyber forensics") || lower.includes("forensics")) {
+      currentDepartment = "cf";
+    }
+    else if (lower.includes("evt") || lower.includes("electric vehicle")) {
+      currentDepartment = "evt";
+    }
+    else if (lower.includes("me") || lower.includes("mechanical")) {
+      currentDepartment = "me";
+    }
+    else if (lower.includes("ce") || lower.includes("civil")) {
+      currentDepartment = "ce";
+    }
+    else if (lower.includes("ae") || lower.includes("automobile")) {
+      currentDepartment = "ae";
+    }
+    else if (lower.includes("ch") || lower.includes("chemical")) {
+      currentDepartment = "ch";
+    }
+    // ----- MAIN ROUTING -----
+    // 1) Department list
+   if (lower.includes("department") || lower.includes("courses") || lower.includes("branches") || lower === "departments") {
+      suppressNav = true;   // we display our own big buttons, no extra nav needed
+      response = `<b>🎓 Choose a department at MGM Polytechnic:</b>
+        <button class="mgm-btn" onclick="quickAsk('AI')">🤖 Artificial Intelligence (AI)</button>
+        <button class="mgm-btn" onclick="quickAsk('CT')">💻 Computer Engineering (CT)</button>
+        <button class="mgm-btn" onclick="quickAsk('EEE')">⚡ Electrical & Electronics (EEE)</button>
+        <button class="mgm-btn" onclick="quickAsk('CF')">🔐 Cyber Forensics (CF)</button>
+        <button class="mgm-btn" onclick="quickAsk('EVT')">🚗 Electric Vehicle Tech (EVT)</button>
+        <button class="mgm-btn" onclick="quickAsk('ME')">🔧 Mechanical Engineering (ME)</button>
+        <button class="mgm-btn" onclick="quickAsk('CE')">🏗️ Civil Engineering (CE)</button>
+        <button class="mgm-btn" onclick="quickAsk('AE')">🚘 Automobile Engineering (AE)</button>
+        <button class="mgm-btn" onclick="quickAsk('CH')">🧪 Chemical Engineering (CH)</button>`;
+    }
+    // 2) Individual departments
+    else if (lower === "ai" || (lower.includes("artificial intelligence") && !lower.includes("department"))) {
+      response = "<b>🤖 Artificial Intelligence & Machine Learning</b><br>Learn to automate tasks and build intelligent systems. MGM’s AI program blends theory with hands-on Python, ML, and data labs. Graduates are placed in leading tech firms. Our curriculum is updated with industry trends. Placement support: 64+ students placed in 2023.";
+      currentDepartment = "ai";
+    }
+    else if (lower === "ct" || (lower.includes("computer engineering") && !lower.includes("department"))) {
+      response = "<b>💻 Computer Engineering</b><br>Design and optimize computing systems — from software to hardware. MGM provides state‑of‑the‑art labs, industry projects, and internship tie‑ups. High demand in software, embedded systems, and network sectors. Dedicated placement cell (contact 7902883111).";
+      currentDepartment = "ct";
+    }
+    else if (lower === "eee" || (lower.includes("electrical and electronics") && !lower.includes("department"))) {
+      response = "<b>⚡ Electrical & Electronics Engineering</b><br>Power the future! Study circuit design, power electronics, renewable energy. Excellent lab facilities. Recruiters: KSEB, L&T, tech startups. Our EEE students shine in inter-poly fests.";
+      currentDepartment = "eee";
+    }
+    else if (lower === "cf" || (lower.includes("cyber forensics") && !lower.includes("department"))) {
+      response = "<b>🔐 Cyber Forensics & Information Security</b><br>Learn ethical hacking, digital forensics, and cybersecurity. Prepares for global certifications. MGM provides cyber lab and collaboration with cybersecurity experts. Great placement in banking and IT security.";
+      currentDepartment = "cf";
+    }
+    else if (lower === "evt" || (lower.includes("electric vehicle") && !lower.includes("department"))) {
+      response = "<b>🚗 Electric Vehicle Technology</b><br>Pioneering EV course in Kerala! Covers battery management, EV motors, and charging infrastructure. Hands-on with EV kits. Recruiters: automotive EV startups, service sectors.";
+      currentDepartment = "evt";
+    }
+    else if (lower === "me" || (lower.includes("mechanical") && !lower.includes("department"))) {
+      response = "<b>🔧 Mechanical Engineering</b><br>From CAD to thermodynamics — master the principles of machines and manufacturing. MGM has CNC and 3D printing facilities. Internships in leading industrial units.";
+      currentDepartment = "me";
+    }
+    else if (lower === "ce" || (lower.includes("civil") && !lower.includes("department"))) {
+      response = "<b>🏗️ Civil Engineering</b><br>Design and build infrastructure. Curriculum: structural analysis, surveying, AutoCAD. Students participate in real-world projects. Opportunities in construction, government departments.";
+      currentDepartment = "ce";
+    }
+    else if (lower === "ae" || (lower.includes("automobile") && !lower.includes("department"))) {
+      response = "<b>🚘 Automobile Engineering</b><br>Dive into vehicle dynamics, engine systems, and alternative fuels. MGM has engine testing lab. Great placement in automobile manufacturing and service chains.";
+      currentDepartment = "ae";
+    }
+    else if (lower === "ch" || (lower.includes("chemical") && !lower.includes("department"))) {
+      response = "<b>🧪 Chemical Engineering</b><br>Transform raw materials into valuable products — focus on process design, safety, and sustainability. Excellent industry linkages in chemical and pharma sectors.";
+      currentDepartment = "ch";
+    }
+    // 3) Admission
+    else if (lower.includes("admission") || lower.includes("admissions") || lower.includes("apply")) {
+      let dept = currentDepartment ? currentDepartment.toUpperCase() : "your chosen program";
+      response = `📋 <b>Admission open for ${dept}</b><br>Eligibility: 10th pass (for diploma) / lateral entry for 12th (vocational, Science), ITI.<p><b> Online form: <a href="http://docs.google.com/forms/d/e/1FAIpQLSca4VpWsf5Rfrw0_L4z_1HC_QtxKXRpOhaw0tLgvWJLhyVcgA/viewform" target="_blank" style="color:#1B5E20;">apply here</a></b></p> or contact <b>7902883111</b> /<b> mgmptknr@gmail.com</b><br> Walk-in: MGM Pilathara campus.`;
+    }
+    // 4) Fee
+    else if (lower.includes("fee") || lower.includes("fees") || lower.includes("cost") || lower.includes("payment")) {
+      let dept = currentDepartment ? currentDepartment.toUpperCase() : "the programme";
+      response = `💰 <b>Fee structure for ${dept}</b><br>• Regular (3 years) : approx ₹xx,xxx per year (based on quota)<br>• Lateral entry (2 years) : ₹xx,xxx/year. Kindly contact the office for exact fees and scholarship details: 7902883111.`;
+    }
+    // 5) Contact
+    else if (lower.includes("contact")) {
+      response = "📞 <b>MGM Silver Jubilee Polytechnic College</b><br>📍 Pilathara, Kannur, Kerala - 670504<br>📞 Phone: 7902883111<br>📧 Email: mgmptknr@gmail.com<br>🌐 Website: https://mgmptknr.com";
+    }
+    // 6) About
+    else if (lower.includes("about") || lower.includes("college")) {
+      response = "🏛️ <b>About MGM Polytechnic</b><br>Established in 2019, AICTE & State Board approved. Ranked 7th in Inter Poly Fest 2023; 2nd position in diploma exam results among self‑financing colleges. 64 students placed in campus drives. Mission: skilled professionals with social commitment.";
+    }
+    // 7) Greetings
+    else if (lower.match(/^(hi|hello|hey|namaste|mgm)/)) {
+      response = "👋🏼 Welcome! I'm your MGM bot. Ask me about departments, admission, fees, or type 'Department' to see all branches.";
+    }
+    // 8) fallback
+    else {
+      response = "I didn't understand that. Try: 'Department', 'Admission', 'Contact', 'About', or type a department like 'AI'.";
+    }
+    // Append navigation buttons (unless explicitly disabled for department-list)
+    if (!suppressNav) {
+      response = response + getNavButtons();
+    }
+    return response;
+  }
+  // ENTER key
+  userInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+  // initial scroll
+  scrollToBottom();
+  // re-attach global (ensuring they exist)
+  window.sendMessage = sendMessage;
+  window.quickAsk = quickAsk;
+})();
+</script>
+</body>
+</html>
